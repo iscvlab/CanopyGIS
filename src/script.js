@@ -18,11 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // maxNativeZoom = last zoom that still fetches real tiles.
-    // Google Satellite serves native VHR imagery over Bangkok up to z22 (3.6 cm/px at scale=2);
     // Leaflet overzooms cleanly to z23 when inspecting sub-crown polygons.
     const PIXEL_ZOOM_CAP = 23;
     const ESRI_NATIVE_MAX = 19;
-    const GOOGLE_NATIVE_MAX = 22;
     const OSM_NATIVE_MAX = 19;
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -37,20 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
     });
 
-    // lyrs=s = pure satellite (better overzoom continuity than hybrid labels)
-    const googleSatellite = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        maxZoom: PIXEL_ZOOM_CAP,
-        maxNativeZoom: GOOGLE_NATIVE_MAX,
-        attribution: 'Map data &copy; Google'
-    });
-
-    // Default: Google satellite — denser VHR coverage over Bangkok than Esri blanks
-    googleSatellite.addTo(map);
+    // Default: OpenStreetMap open-licensed basemap (pair with local GeoTIFF/UAV orthomosaic upload)
+    osm.addTo(map);
 
     const baseMaps = {
-        google: googleSatellite,
-        esri: esriSatellite,
-        osm: osm
+        osm: osm,
+        esri: esriSatellite
     };
 
     map.createPane('denseCandidatesPane');
@@ -189,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Object.values(baseMaps).forEach(layer => {
                 if (map.hasLayer(layer)) map.removeLayer(layer);
             });
-            const selectedBase = baseMaps[key] || googleSatellite;
+            const selectedBase = baseMaps[key] || osm;
             selectedBase.addTo(map);
         });
     });
@@ -372,7 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputWidth = document.getElementById('input-width');
     const inputLength = document.getElementById('input-length');
     const btnDrawBBox = document.getElementById('btn-draw-bbox');
-    const btnFetchSatellite = document.getElementById('btn-fetch-satellite');
 
     // UTM (N/E) Inputs
     const coordFormatLatlngBtn = document.getElementById('coord-format-latlng');
@@ -694,23 +683,25 @@ document.addEventListener('DOMContentLoaded', () => {
             dataTabBtn.classList.add('active');
             dataPane.classList.add('active');
         }
+        if (satellitePanel) satellitePanel.classList.remove('hidden');
+        if (uploadPanel) uploadPanel.classList.add('hidden');
         if (statusIndicator) statusIndicator.className = 'status-indicator online';
-        if (systemStatusEl) systemStatusEl.innerText = 'Static Showcase Mode (v1.8.1)';
+        if (systemStatusEl) systemStatusEl.innerText = 'Static Showcase Mode (v1.8.2)';
         const footerSourceLabel = document.getElementById('footer-label-source');
-        const tokenGoogleEl = document.getElementById('token-google');
+        const imagerySourceEl = document.getElementById('imagery-source-status');
         const footerEngineLabel = document.getElementById('footer-label-engine');
         const samEl = document.getElementById('model-sam');
-        if (footerSourceLabel) footerSourceLabel.innerText = 'Precomputed VHR Sites:';
-        if (tokenGoogleEl) {
-            tokenGoogleEl.className = 'token-status active';
-            tokenGoogleEl.innerText = '3 SITES LOADED';
-            tokenGoogleEl.title = 'On Nut (2,987), Nong Khaem (2,110), and Ramintra (1,462) precomputed crown sessions';
+        if (footerSourceLabel) footerSourceLabel.innerText = 'Precomputed Demo Sites:';
+        if (imagerySourceEl) {
+            imagerySourceEl.className = 'token-status active';
+            imagerySourceEl.innerText = '3 SITES LOADED';
+            imagerySourceEl.title = 'On Nut (2,987), Nong Khaem (2,110), and Ramintra (1,462) precomputed crown sessions';
         }
         if (footerEngineLabel) footerEngineLabel.innerText = 'Portal Data (SAM 3 + DF 2.1):';
         if (samEl) {
             samEl.className = 'token-status active';
             samEl.innerText = 'STATIC SHOWCASE';
-            samEl.title = 'Pre-computed Bangkok VHR crown sessions loaded in Static Showcase Mode (v1.8.1)';
+            samEl.title = 'Pre-computed Bangkok crown sessions loaded in Static Showcase Mode (v1.8.2)';
         }
     }
 
@@ -719,15 +710,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.body) {
             document.body.classList.remove('static-demo-mode');
         }
+        if (tabBtnUpload && tabBtnSatellite && uploadPanel && satellitePanel) {
+            tabBtnUpload.classList.add('active');
+            tabBtnSatellite.classList.remove('active');
+            uploadPanel.classList.remove('hidden');
+            satellitePanel.classList.add('hidden');
+        }
         if (statusIndicator) statusIndicator.className = 'status-indicator online';
         if (systemStatusEl) systemStatusEl.innerText = `Backend Connected (${deviceLabel})`;
         const footerSourceLabel = document.getElementById('footer-label-source');
-        const tokenGoogleEl = document.getElementById('token-google');
+        const imagerySourceEl = document.getElementById('imagery-source-status');
         const footerEngineLabel = document.getElementById('footer-label-engine');
-        if (footerSourceLabel) footerSourceLabel.innerText = 'Google VHR Satellite:';
-        if (tokenGoogleEl) {
-            tokenGoogleEl.className = 'token-status active';
-            tokenGoogleEl.innerText = 'Ready (z21–22)';
+        if (footerSourceLabel) footerSourceLabel.innerText = 'Imagery Input:';
+        if (imagerySourceEl) {
+            imagerySourceEl.className = 'token-status active';
+            imagerySourceEl.innerText = 'GeoTIFF / RGB Ready';
         }
         if (footerEngineLabel) footerEngineLabel.innerText = 'Hybrid AI (SAM 3 + DeepForest):';
         checkSamModelStatus();
@@ -1687,133 +1684,7 @@ document.addEventListener('DOMContentLoaded', () => {
     restoreLatestBackendSession();
 
     // ----------------------------------------------------
-    // 7. Fetch Satellite Imagery
-    // ----------------------------------------------------
-    btnFetchSatellite.addEventListener('click', async () => {
-        if (isStaticDemoMode) {
-            addLog('Static Interactive Demo Mode (v1.8.1): live VHR tile fetching requires the local FastAPI backend. Switch Site Presets to inspect pre-computed Bangkok sessions.');
-            return;
-        }
-        if (isDrawingActive && drawnVertices.length >= 3) {
-            finishPolygonDrawing();
-        }
-        const lat = parseFloat(inputLat.value);
-        const lon = parseFloat(inputLon.value);
-        const width = parseFloat(inputWidth.value);
-        const length = parseFloat(inputLength.value);
-        
-        if (isNaN(lat) || isNaN(lon) || isNaN(width) || isNaN(length)) {
-            alert('Please specify valid coordinates and dimension parameters.');
-            return;
-        }
-        
-        btnFetchSatellite.disabled = true;
-        btnFetchSatellite.innerText = 'Fetching satellite...';
-        
-        const activePolygon = (currentRoiPolygon && currentRoiPolygon.length >= 3)
-            ? currentRoiPolygon.map(pt => [...pt])
-            : null;
-        const activePreset = (sitePresetSelect && sitePresetSelect.value)
-            ? sitePresetSelect.value
-            : detectPresetFromCoords(lat, lon);
-
-        const formData = new FormData();
-        formData.append('center_lat', lat);
-        formData.append('center_lon', lon);
-        formData.append('width_m', width);
-        formData.append('length_m', length);
-        if (activePreset) {
-            formData.append('site_preset', activePreset);
-        }
-        const zoomSelect = document.getElementById('satellite-zoom-select');
-        const targetZoom = zoomSelect ? zoomSelect.value : '0';
-        formData.append('target_zoom', targetZoom);
-        if (activePolygon) {
-            formData.append('roi_polygon', JSON.stringify(activePolygon));
-        }
-        
-        resetUploadState();
-        currentRoiPolygon = activePolygon;
-        
-        try {
-            const response = await fetch(`${BACKEND_URL}/fetch_imagery`, {
-                method: 'POST',
-                body: formData
-            });
-            
-            if (!response.ok) {
-                const err = await response.json();
-                throw new Error(err.detail || 'Fetch failed');
-            }
-            
-            const metadata = await response.json();
-            uploadedFilePath = metadata.file_path;
-            uploadedMetadata = metadata;
-            if (!currentRoiPolygon && Array.isArray(metadata.roi_polygon) && metadata.roi_polygon.length >= 3) {
-                currentRoiPolygon = metadata.roi_polygon;
-            }
-            
-            fileNameEl.innerText = metadata.filename;
-            const srcLabel = metadata.imagery_source || 'VHR';
-            const gsdLabel = (typeof metadata.gsd_m === 'number')
-                ? ` · ~${metadata.gsd_m.toFixed(3)} m/px`
-                : '';
-            const zLabel = metadata.zoom != null ? ` · z${metadata.zoom}` : '';
-            fileDimsEl.innerText = `${metadata.width}×${metadata.height} px · GEO · ${srcLabel}${zLabel}${gsdLabel}`;
-            fileInfo.classList.remove('hidden');
-            btnExtract.disabled = false;
-            setPipelineModeUI(metadata);
-            if (typeof addLog === 'function') {
-                addLog(`Fetched GEO ${srcLabel} z${metadata.zoom ?? '?'} GSD~${typeof metadata.gsd_m === 'number' ? metadata.gsd_m.toFixed(3) : (metadata.gsd_m ?? '?')} m/px`);
-            }
-            
-            if (metadata.bounds) {
-                const southWest = L.latLng(metadata.bounds.south, metadata.bounds.west);
-                const northEast = L.latLng(metadata.bounds.north, metadata.bounds.east);
-                const bounds = L.latLngBounds(southWest, northEast);
-                const polyRing = (currentRoiPolygon && currentRoiPolygon.length >= 3)
-                    ? currentRoiPolygon
-                    : buildRectCorners(metadata.bounds.south, metadata.bounds.west, metadata.bounds.north, metadata.bounds.east);
-                
-                if (boundsLayer && map.hasLayer(boundsLayer)) {
-                    map.removeLayer(boundsLayer);
-                }
-                boundsLayer = L.polygon(polyRing, {
-                    color: '#3b82f6',
-                    weight: 2,
-                    fillOpacity: 0.06,
-                    dashArray: '5, 5'
-                });
-                if (!chkLayerBounds || chkLayerBounds.checked) {
-                    boundsLayer.addTo(map);
-                }
-                
-                if (metadata.preview_url) {
-                    const imgUrl = resolveUploadAssetUrl(metadata.preview_url);
-                    imageOverlayLayer = L.imageOverlay(imgUrl, bounds, {
-                        opacity: 0.9,
-                        interactive: false
-                    });
-                    if (chkLayerRaster && chkLayerRaster.checked) {
-                        imageOverlayLayer.addTo(map);
-                    }
-                }
-                
-                map.fitBounds(bounds);
-            }
-            saveBoundaryToStorage();
-        } catch (error) {
-            alert(`Error fetching satellite data: ${error.message}`);
-            resetUploadState();
-        } finally {
-            btnFetchSatellite.disabled = false;
-            btnFetchSatellite.innerText = 'Fetch Data';
-            lucide.createIcons();
-        }
-    });
-
-    // ----------------------------------------------------
-    // 8. File Upload Handling
+    // 7. File Upload Handling (GeoTIFF / Orthomosaic / RGB)
     // ----------------------------------------------------
     ['dragenter', 'dragover'].forEach(eventName => {
         dropZone.addEventListener(eventName, (e) => {

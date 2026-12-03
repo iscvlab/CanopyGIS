@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use CanopyGIS in academic research, please cite this software using the metadata below."
+title: "CanopyGIS: Zero-Shot Planar Individual Tree Crown Delineation with Euler==1 Topological Closure"
+type: software
+version: "1.8.2"
+date-released: "2026-12-04"
+license: MIT
+repository-code: "https://github.com/napattan/CanopyGIS"
+url: "https://napattan.github.io/CanopyGIS/"
+authors:
+  - family-names: "Phasundhiae"
+    given-names: "Napat"
+    email: "tanfasantia@gmail.com"
+    orcid: "https://orcid.org/0009-0006-4143-3162"
+    affiliation: "Kasetsart University / ISCV Research Lab"
+keywords:
+  - "remote-sensing"
+  - "urban-forestry"
+  - "tree-crown-delineation"
+  - "sam3"
+  - "geodesic-watershed"
+  - "planar-topology"
+references:
+  - type: article
+    title: "MillionTrees: A global benchmark for tree detection from airborne RGB imagery"
+    authors:
+      - family-names: "Weinstein"
+        given-names: "Ben G."
+    year: 2025
+    url: "https://github.com/weecology/MillionTrees"

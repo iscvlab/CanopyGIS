@@ -1,6 +1,6 @@
 # CanopyGIS — Hybrid Tri-Engine Urban Tree Canopy & Centroid Extraction (`SAM 3` + `Weecology DeepForest 2.1.0` + `Geodesic Watershed + RAG`)
 
-[![Release](https://img.shields.io/badge/Release-v1.8.1-121417?style=flat-square)](https://github.com/napattan/CanopyGIS/releases/tag/v1.8.1)
+[![Release](https://img.shields.io/badge/Release-v1.8.2-121417?style=flat-square)](https://github.com/napattan/CanopyGIS/releases/tag/v1.8.2)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-059669?style=flat-square)](https://napattan.github.io/CanopyGIS/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)](./requirements.txt)
@@ -8,7 +8,7 @@
 [![Upstream](https://img.shields.io/badge/Upstream-Weecology%2FDeepForest_%231447_%26_%231440-D97706?style=flat-square)](https://github.com/weecology/DeepForest/issues/1447#issuecomment-6677900572)
 [![Lab](https://img.shields.io/badge/Lab-ISCV_%7C_Isocurve_Research_Lab_%28%40iscvlab%29-121417?style=flat-square&logo=github&logoColor=white)](https://github.com/iscvlab)
 
-**CanopyGIS** (`SAE-LIM` Sub-Engine `[D]`: Geo-AI Canopy Segmentation `v1.8.1`) is an open-source urban forestry and geospatial canopy-analysis platform. It extracts continuous woody canopy coverage, individual tree-crown polygons, treetop centroids, and allometric attributes from georeferenced satellite/aerial imagery (`Google VHR Satellite` `Zoom 19–22` at `3.6–29.6 cm/px` or uploaded GeoTIFF/RGB files) without requiring airborne LiDAR—pairing a standalone **pure zero-shot** planar evaluator (**`SAM 3` (`facebook/sam3`) + Marker-Controlled Compact Geodesic Watershed + 3-Pass Region-Adjacency-Graph (`RAG`) Coalescing** in [`src/canopygis_v18_eval.py`](src/canopygis_v18_eval.py)) with an interactive web portal ([`src/canopy_v2.py`](src/canopy_v2.py)) that adds optional **`Weecology DeepForest 2.1.0` (`RetinaNet-ResNet50-FPN`)** nadir treetop seeding.
+**CanopyGIS** (`SAE-LIM` Sub-Engine `[D]`: Geo-AI Canopy Segmentation `v1.8.2`) is an open-source urban forestry and geospatial canopy-analysis platform. It extracts continuous woody canopy coverage, individual tree-crown polygons, treetop centroids, and allometric attributes from user-supplied georeferenced GeoTIFF / UAV orthomosaic / open-licensed aerial imagery (e.g., NEON Airborne Observation Platform, OpenAerialMap, or local RGB orthophotos at `3.6–30 cm/px`) without requiring airborne LiDAR—pairing a standalone **pure zero-shot** planar evaluator (**`SAM 3` (`facebook/sam3`) + Marker-Controlled Compact Geodesic Watershed + 3-Pass Region-Adjacency-Graph (`RAG`) Coalescing** in [`src/canopygis_v18_eval.py`](src/canopygis_v18_eval.py)) with an interactive web portal ([`src/canopy_v2.py`](src/canopy_v2.py)) that adds optional **`Weecology DeepForest 2.1.0` (`RetinaNet-ResNet50-FPN`)** nadir treetop seeding.
 
 | Full Hybrid Closed-Canopy View (`On Nut` `229.4 Acres (928,176 sqm)` · `2,987` Crowns) | `Weecology DeepForest 2.1.0` Priority-1 Treetop Anchor Seeds (`108` Core Seeds) |
 | :---: | :---: |
@@ -41,7 +41,7 @@
 %%{init: {'theme': 'neutral'}}%%
 flowchart LR
     subgraph Canvas [" "]
-        In["Input VHR GeoTIFF or RGB (Zoom 19 to 22)"] --> Norm["Dual-Stream Radiometric Normalization"]
+        In["Input GeoTIFF, UAV Orthomosaic, or RGB"] --> Norm["Dual-Stream Radiometric Normalization"]
 
         subgraph Engines ["Hybrid Tri-Engine Segmentation (LIVE)"]
             E1["Tier 1: SAM 3 Single-Crown Masks (LIVE)"]
@@ -68,7 +68,7 @@ flowchart LR
     subgraph Canvas [" "]
         subgraph Step1 ["1. Data Input"]
             Preset["Select Site Preset or Draw Polygon ROI"]
-            Fetch["Fetch Google VHR Tiles or Upload GeoTIFF"]
+            Fetch["Upload GeoTIFF / UAV Orthomosaic or Open Demo Preset"]
         end
 
         subgraph Step2 ["2. Hybrid Detection"]
@@ -105,13 +105,12 @@ The web portal auto-loads the pre-computed `On Nut` campus session on startup (b
 
 
 
-### 1.2 Google Satellite VHR Primary Tile Engine (`Zoom 19–22`)
-- **Unified VHR Provider (`Google VHR Satellite`)**: Zero-token pooled `ThreadPoolExecutor(max_workers=8)` fetcher requesting `scale=2` (`512×512 px`) tiles from `mt0–mt3.google.com/vt/lyrs=s` with automatic multi-zoom fallback (`z22 → z21 → z20 → z19`) and blank-tile variance verification (`std < 2.0` rejected).
-- **Effective Ground Sample Distance (GSD at `13.88°N`)**:
-  - `Auto VHR` (`Zoom 21`, `scale=2`): **`~0.072 m/px` (`7.2 cm/px`)** — default optimal scale for SAM 3 whole-crown context (`≤ 380 m` extents)
-  - `Zoom 22 Ultra` (`scale=2`): **`~0.036 m/px` (`3.6 cm/px`)** — selectable for maximum sub-crown visual detail
-  - `Zoom 20 Native` (`scale=2`): **`~0.145 m/px` (`14.5 cm/px`)** — auto-selected for extents `380–1,400 m`
-  - `Zoom 19 Wide` (`scale=2`): **`~0.296 m/px` (`29.6 cm/px`)** — auto-selected for large campus extents `> 1,400 m` (e.g., `ON` `1,540 m × 1,440 m`)
+### 1.2 GeoTIFF, UAV Orthomosaic & Public Aerial Imagery Ingestion (`POST /upload`)
+- **Open-Licensed & Local-First Imagery Input**: Upload any georeferenced RGB **GeoTIFF** (e.g., UAV orthomosaics, **NEON Airborne Observation Platform** AOP tiles, **OpenAerialMap** orthophotos, or municipal aerial surveys) directly via `POST /upload` for automatic CRS/WGS84 reprojection (`rasterio` + `pyproj`), native ground-sample-distance (`GSD`) extraction, and interactive OpenStreetMap basemap alignment. Plain RGB JPG/PNG images are also supported in `IMAGE-ONLY` QA mode.
+- **Scale-Adaptive Ground Sample Distance (`GSD`) Regimes**:
+  - **Ultra-High-Resolution UAV (`3.6–8.0 cm/px`)**: Sub-crown foliage texture & emergent crown delineation
+  - **Standard Aerial / NEON AOP (`10.0–15.0 cm/px`)**: Optimal scale for `SAM 3` + `DeepForest 2.1` whole-crown context (`MillionTrees v0.25` benchmark regime)
+  - **Regional Municipal Orthophoto (`15.0–30.0 cm/px`)**: Campus-scale canopy inventory (`1,000–2,000 m` extents) with automatic shoulder-shard RAG coalescing
 
 ### 1.3 Dual-Stream Hybrid Tri-Engine (`SAM 3 + DeepForest 2.1.0 + RAG Compact Geodesic Watershed`)
 1. **Dual-Stream Radiometric Normalization & `UL-09` Rayleigh Atmospheric Path-Radiance Compensation (`Stream A` vs. `Stream B`)**:
@@ -142,9 +141,13 @@ cd CanopyGIS
 pip install -r requirements.txt
 ```
 
-**Standalone `v1.8.1` Zero-Shot Planar Evaluator Package (`canopygis_v18_eval`):**
+**Standalone `v1.8.2` Zero-Shot Planar Evaluator Package (`canopygis_v18_eval`, bit-identical `v1.8.1` `Euler == 1` math):**
 ```bash
-pip install "canopygis @ git+https://github.com/napattan/CanopyGIS.git@v1.8.1"
+# Core planar geometry & CPU evaluation (no --pre needed):
+pip install "canopygis @ git+https://github.com/napattan/CanopyGIS.git@v1.8.2"
+
+# With SAM 3 transformers backend:
+pip install "canopygis[sam3] @ git+https://github.com/napattan/CanopyGIS.git@v1.8.2"
 ```
 
 ```python

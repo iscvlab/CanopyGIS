@@ -11,12 +11,12 @@
     "east": 100.69110902405255
   },
   "crs": "EPSG:4326",
-  "preview_url": "/static_uploads/vhr_1793744238_preview.jpg",
+  "preview_url": null,
   "ndvi_file_path": null,
   "ndvi_preview_url": null,
   "ndvi_date": null,
   "include_ndvi": false,
-  "imagery_source": "google.satellite.vhr",
+  "imagery_source": "precomputed.vector.demo",
   "zoom": 19,
   "gsd_m": 0.2901,
   "gsd_m_nominal": 0.2901,
@@ -27,7 +27,7 @@
   "length_m": 1440.0,
   "pipeline_mode": "geo",
   "georef_quality": "satellite_approx",
-  "mode_message": "GEO mode (google.satellite.vhr z19, GSD ~0.290 m/px): real WGS84 bounds ready for SAM 3 + Watershed.",
+  "mode_message": "GEO mode (precomputed vector showcase over OpenStreetMap, GSD ~0.290 m/px): upload a local GeoTIFF or UAV orthomosaic for live inference.",
   "site_preset": "onnut",
   "roi_polygon": [
     [
