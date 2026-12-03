@@ -4,6 +4,14 @@ title: "CanopyGIS: Zero-Shot Planar Individual Tree Crown Delineation with Euler
 type: software
 version: "1.8.2"
 date-released: "2026-12-04"
+doi: "10.5281/zenodo.24802070"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24802070"
+    description: "Zenodo Concept DOI (all versions of CanopyGIS)"
+  - type: doi
+    value: "10.5281/zenodo.24802071"
+    description: "Zenodo Version DOI for v1.8.2"
 license: MIT
 repository-code: "https://github.com/napattan/CanopyGIS"
 url: "https://napattan.github.io/CanopyGIS/"

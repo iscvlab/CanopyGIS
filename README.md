@@ -1,6 +1,7 @@
 # CanopyGIS — Hybrid Tri-Engine Urban Tree Canopy & Centroid Extraction (`SAM 3` + `Weecology DeepForest 2.1.0` + `Geodesic Watershed + RAG`)
 
 [![Release](https://img.shields.io/badge/Release-v1.8.2-121417?style=flat-square)](https://github.com/napattan/CanopyGIS/releases/tag/v1.8.2)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24802070.svg)](https://doi.org/10.5281/zenodo.24802070)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-059669?style=flat-square)](https://napattan.github.io/CanopyGIS/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)](./requirements.txt)
@@ -336,5 +337,7 @@ Per-instance GeoJSON properties: `class` (`individual_tree` | `dense_crown_candi
   - [NVIDIA TAO Mask2Former Documentation](https://docs.nvidia.com/tao/tao-toolkit/latest/text/cv_finetuning/pytorch/instance_segmentation/mask2former.html)
   - [Ultralytics Instance-Segmentation Documentation](https://docs.ultralytics.com/tasks/segment/)
   - [TreeCoG and ForestSeg Paper](https://www.nature.com/articles/s41598-026-36541-y) · [2026 Broadleaf Mask2Former Study](https://arxiv.org/abs/2605.15673)
+
+- **Citation**: Concept DOI (all versions) [`10.5281/zenodo.24802070`](https://doi.org/10.5281/zenodo.24802070) · `v1.8.2` Version DOI [`10.5281/zenodo.24802071`](https://doi.org/10.5281/zenodo.24802071) · Author: Napat Phasundhiae ([ORCID: `0009-0006-4143-3162`](https://orcid.org/0009-0006-4143-3162)) — see [`CITATION.cff`](CITATION.cff).
 
 **License:** Released under the [MIT License](LICENSE).
