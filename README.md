@@ -67,7 +67,7 @@ pytest -v tests/
 
 ## MillionTrees v0.25 TreePolygons Benchmark
 
-Evaluated with the standalone zero-shot evaluator ([`src/canopygis_v18_eval.py`](src/canopygis_v18_eval.py), `score_threshold=0.10`, `gsd_m=None`, zero forestry fine-tuning, zero DeepForest calls, `< 5 GB` peak GPU VRAM) across all three official `MillionTrees v0.25` `TreePolygons` splits:
+CanopyGIS v1.8.1 is merged into [`weecology/MillionTrees`](https://github.com/weecology/MillionTrees/pull/184) and listed on the [official MillionTrees leaderboard](https://milliontrees.idtrees.org/en/latest/leaderboard.html). Results below use the standalone zero-shot evaluator ([`src/canopygis_v18_eval.py`](src/canopygis_v18_eval.py), `score_threshold=0.10`, `gsd_m=None`, zero forestry fine-tuning, zero DeepForest calls, `< 5 GB` peak GPU VRAM) across all three official `MillionTrees v0.25` `TreePolygons` splits:
 
 | Split | Tiles | MaskRecall | MaskAwareP | F1 | MaskAcc | AP40 | AP60 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
